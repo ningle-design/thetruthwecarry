@@ -589,28 +589,16 @@
     ['support', 'Support an organisation working for survivors'],
     ['speak', 'Speak up when someone denies or mocks this history']
   ];
-  const acts = $('#acts'), actForm = $('#actForm'), actMsg = $('#actMsg'), actCount = $('#actCount'), actSeeds = $('#actSeeds'), actBox = $('#act');
+  const acts = $('#acts'), actForm = $('#actForm'), actMsg = $('#actMsg'), actSeeds = $('#actSeeds'), actBox = $('#act');
   acts.insertAdjacentHTML('beforeend', A.map(([id, t]) => `<label><input type="checkbox" name="act" value="${id}"><span>${t}</span></label>`).join(''));
-  let mine = [], people = 0, db = null, uid = null, mineInDb = false, released = false;
+  let mine = [], released = false, db = null, uid = null, pledges = null, myT = 0;
   try { const v = localStorage.getItem('ua-acts'); if (v) mine = JSON.parse(v).filter(a => A.some(x => x[0] === a)); } catch (e) { }
   const syncChecks = () => { $$('input', acts).forEach(i => { i.checked = mine.includes(i.value); }); actBox.classList.toggle('ready', $$('input:checked', acts).length > 0); };
   acts.addEventListener('change', () => actBox.classList.toggle('ready', $$('input:checked', acts).length > 0));
   if (mine.length) { syncChecks(); released = true; }
 
-  // seeds already in the sky: one for each person who has chosen to carry the story (at most 40 drawn)
-  let sd2 = 21; const r2 = () => (sd2 = sd2 * 16807 % 2147483647) / 2147483647;
-  const spots = Array.from({ length: 40 }, () => [38 + r2() * 58, 6 + r2() * 46, r2() * 50 - 25]);
-  function drawSky() {
-    const total = people + (mine.length && !mineInDb ? 1 : 0);
-    const others = Math.min(40, Math.max(0, total - (mine.length ? 1 : 0)));
-    $$('img.other', actSeeds).forEach((im, i) => { if (i >= others) im.remove(); });
-    for (let i = $$('img.other', actSeeds).length; i < others; i++) {
-      const [x, y, r] = spots[i]; const im = new Image(); im.src = 'assets/images/seed-0' + (1 + i % 3) + '.png'; im.alt = ''; im.className = 'other';
-      im.style.cssText = `left:${x}%;top:${y}%;transform:rotate(${r}deg)`; actSeeds.appendChild(im);
-    }
-    if (mine.length && !$('img.mine', actSeeds) && released) placeMine(false);
-    actCount.innerHTML = total ? `<b>${total}</b> ${total === 1 ? 'person has' : 'people have'} chosen to carry this story${db ? '' : ' on this device'}.` : 'No one has released a seed yet. Yours can be the first.';
-  }
+  // the shared count was removed at the author's request: only your own seed is drawn
+  function drawSky() { if (mine.length && !$('img.mine', actSeeds) && released) placeMine(false); }
   function placeMine(fly) {
     let im = $('img.mine', actSeeds);
     if (!im) { im = new Image(); im.src = 'assets/images/seed-02.png'; im.alt = ''; im.className = 'mine'; actSeeds.appendChild(im); }
@@ -628,6 +616,28 @@
       ], { duration: 3200, easing: 'cubic-bezier(.3,.6,.3,1)' });
     }
   }
+  // on phones the dandelion scene sits above the form, out of view: seeds rise from the button itself
+  function seedBurst(btn) {
+    if (!btn || innerWidth > 760) return;
+    const r = btn.getBoundingClientRect(), layer = document.createElement('div');
+    layer.className = 'seed-burst'; layer.setAttribute('aria-hidden', 'true'); document.body.appendChild(layer);
+    const n = reduce ? 3 : 9;
+    for (let i = 0; i < n; i++) {
+      const im = new Image(); im.src = 'assets/images/seed-0' + (1 + i % 3) + '.png'; im.alt = '';
+      const x0 = r.left + r.width * (0.25 + 0.5 * Math.random()), y0 = r.top + r.height * 0.3;
+      im.style.left = x0 + 'px'; im.style.top = y0 + 'px'; if (i === 0) im.className = 'mine';
+      layer.appendChild(im);
+      const dx = (Math.random() - 0.35) * innerWidth * 0.8, dy = -(r.top + 120 + Math.random() * innerHeight * 0.3);
+      const rot = (Math.random() - 0.5) * 70, dur = reduce ? 1200 : 3600 + Math.random() * 1800, delay = reduce ? 0 : i * 140;
+      if (im.animate) im.animate([
+        { transform: 'translate(-50%,-50%) translate(0,0) rotate(0deg) scale(.6)', opacity: 0 },
+        { transform: `translate(-50%,-50%) translate(${dx * 0.25}px,${dy * 0.2}px) rotate(${-rot * 0.5}deg) scale(1)`, opacity: 1, offset: 0.18 },
+        { transform: `translate(-50%,-50%) translate(${dx * 0.7}px,${dy * 0.6}px) rotate(${rot}deg) scale(1)`, opacity: 0.95, offset: 0.65 },
+        { transform: `translate(-50%,-50%) translate(${dx}px,${dy}px) rotate(${rot * 1.4}deg) scale(.9)`, opacity: 0 }
+      ], { duration: dur, delay, easing: 'cubic-bezier(.25,.6,.35,1)', fill: 'both' });
+    }
+    setTimeout(() => layer.remove(), reduce ? 1600 : 6500);
+  }
   actForm.addEventListener('submit', async e => {
     e.preventDefault();
     const v = $$('input:checked', acts).map(i => i.value);
@@ -635,25 +645,37 @@
     const first = !mine.length; mine = v; released = true;
     try { localStorage.setItem('ua-acts', JSON.stringify(v)); } catch (er) { }
     placeMine(true);
+    seedBurst(e.submitter || $('button[type=submit]', actForm));
     document.dispatchEvent(new Event('seed-release'));
     actMsg.textContent = first ? 'Your seed is on the wind. Thank you for carrying this story.' : 'Your choices are updated. Thank you.';
-    if (db && uid) { try { await db.doc('pledges/' + uid).set({ as: v, t: Date.now() }); } catch (er) { actMsg.textContent += ' The shared count could not be updated, so it is saved on this device.'; } }
     drawSky();
+    // the shared tally is used only to tell you your place; no count or name is shown
+    if (db && uid) {
+      try {
+        if (!myT) myT = Date.now();
+        await db.doc('pledges/' + uid).set({ as: v, t: myT });
+        if (first && pledges) {
+          const n = 1 + pledges.filter(p => p.id !== uid && p.t < myT).length;
+          actMsg.textContent = `Your seed is on the wind. You are the ${ordinal(n)} person to have chosen to share this story.`;
+        }
+      } catch (er) { }
+    }
   });
+  const ordinal = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
   drawSky();
   (async () => {
     try {
       if (!window.claude || !window.claude.use) return;
-      const [d, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
-      if (!d) return; db = d;
-      if (u) { try { uid = await u.id(); } catch (e) { uid = null; } }
+      const [dd, u] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!dd || !u) return;
+      uid = await u.id(); if (!uid) return; db = dd;
       db.collection('pledges').onSnapshot(snap => {
-        let n = 0; mineInDb = false;
-        snap.docs.forEach(x => { const as = (x.data().as || []).filter(a => A.some(y => y[0] === a)); if (!as.length) return; n++;
-          if (uid && x.id === uid) { mineInDb = true; if (!mine.length) { mine = as; released = true; syncChecks(); } } });
-        people = n; drawSky();
+        pledges = [];
+        snap.docs.forEach(x => { const dt = x.data() || {}; const as = (dt.as || []).filter(a => A.some(y => y[0] === a)); if (!as.length) return;
+          const t = +dt.t || 0; pledges.push({ id: x.id, t });
+          if (x.id === uid) { if (!myT) myT = t; if (!mine.length) { mine = as; released = true; syncChecks(); } } });
       }, () => { });
-    } catch (e) { }
+    } catch (e) { db = null; }
   })();
 
   /* ---------------- loop ---------------- */
