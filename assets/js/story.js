@@ -642,19 +642,19 @@
     e.preventDefault();
     const v = $$('input:checked', acts).map(i => i.value);
     if (!v.length) { actMsg.textContent = 'Choose at least one thing you will carry first.'; return; }
-    const first = !mine.length; mine = v; released = true;
+    mine = v; released = true;
     try { localStorage.setItem('ua-acts', JSON.stringify(v)); } catch (er) { }
     placeMine(true);
     seedBurst(e.submitter || $('button[type=submit]', actForm));
     document.dispatchEvent(new Event('seed-release'));
-    actMsg.textContent = first ? 'Your seed is on the wind. Thank you for carrying this story.' : 'Your choices are updated. Thank you.';
+    actMsg.textContent = 'Your seed is on the wind. Thank you for carrying this story.';
     drawSky();
     // the shared tally is used only to tell you your place; no count or name is shown
     if (db && uid) {
       try {
         if (!myT) myT = Date.now();
         await db.doc('pledges/' + uid).set({ as: v, t: myT });
-        if (first && pledges) {
+        if (pledges) {
           const n = 1 + pledges.filter(p => p.id !== uid && p.t < myT).length;
           actMsg.textContent = `Your seed is on the wind. You are the ${ordinal(n)} person to have chosen to share this story.`;
         }
