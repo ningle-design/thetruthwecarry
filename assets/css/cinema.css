@@ -493,3 +493,23 @@ html.rp-lock,html.rp-lock body{overflow:hidden}
 @media (max-width:760px){.epilogue .about .credit:not(:nth-child(3)){padding-inline:0}}
 /* form heading visible again */
 .act__form .act__title{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal;font-size:clamp(24px,1.9vw,32px);line-height:1.25;text-wrap:balance}
+/* mobile timeline: the hint and the key sit in the flow above and below the cards, so they can never overlap a date */
+@media (max-width:760px){
+  .tl__stage{justify-content:center;gap:2.2vh;padding-block:2vh}
+  .tl__hint{position:static;margin:0;padding-inline:var(--margin);font-size:11px;letter-spacing:.16em;line-height:1.5}
+  .tl__key{position:static;margin:0;padding-inline:var(--margin)}
+}
+
+/* IX count on mobile: the lights sit at the top, the active text sits in its own caption below them, so nothing overlaps */
+.count__cap{display:none}
+@media (max-width:760px){
+  #count .scrolly__fig{justify-content:flex-start;padding-top:2vh;box-sizing:border-box;gap:0}
+  #count .dots__n{margin-top:10px;font-size:38px}
+  #count .step{visibility:hidden}
+  .count__cap{display:block;width:calc(100vw - 2*var(--margin,20px));margin:clamp(14px,2.6vh,24px) auto 0;padding:14px 18px 16px;background:rgba(11,19,24,.92);border-radius:2px;text-align:left;transition:opacity .45s ease}
+  .count__cap.swap{opacity:0}
+  .count__cap p{margin:0;font-family:var(--serif-text);font-size:15.5px;line-height:1.55;color:var(--ink-2)}
+  .count__cap .step__k{font-family:var(--serif-display);font-size:24px;line-height:1.15;color:var(--ink);margin-bottom:.45rem}
+  .count__cap .step__k--act{color:var(--act)}
+  .count__cap .src{margin-top:.6rem;font-size:12px}
+}
