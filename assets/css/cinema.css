@@ -1,0 +1,495 @@
+/* The Truth We Carry — one night, twelve moments.
+   Back to front: the plates (WebGL) → fireflies, petals and the seed (2D canvas) → reading shade → chapter title → the story. */
+body{background:#070c11}
+.stage{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#070c11}
+.stage__gl,.stage__life{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sky,.bg{display:none}
+
+/* a soft pool of shade behind the reading column, never a box */
+.stage__read{position:absolute;inset:0;opacity:0;transition:opacity .8s;
+  background:radial-gradient(ellipse 50% 70% at 62% 52%,rgba(6,11,15,.72) 0%,rgba(6,11,15,.48) 46%,rgba(6,11,15,0) 100%)}
+.in-story .stage__read{opacity:1}
+
+/* chapter title: set in HTML, top left, ivory serif. The eleven acts carry Roman numerals; the epilogue none */
+.stage__title{position:absolute;left:clamp(18px,3.4vw,60px);top:calc(var(--stage-top,0px) + clamp(18px,4.2vh,48px));margin:0;
+  display:flex;flex-direction:column;gap:.5rem;max-width:min(34rem,40vw);color:#F3EBDD;
+  font-family:var(--serif-display,'Cormorant Garamond',serif);font-weight:400;
+  text-shadow:0 1px 2px rgba(4,8,11,.6),0 0 26px rgba(4,8,11,.75);
+  opacity:0;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+.in-story .stage__title{opacity:1;transform:none}
+.in-story .stage__title.swap{opacity:0;transform:translateY(4px)}
+.stage__num{font-size:clamp(13px,1vw,17px);letter-spacing:.34em;color:rgba(243,235,221,.78)}
+.stage__num:empty{display:none}
+.stage__name{font-size:clamp(24px,2.35vw,44px);line-height:1.08;letter-spacing:.005em;text-wrap:balance}
+.stage__title.epi .stage__name{font-style:italic}
+
+/* the stage carries the chapter's name, so the card in the flow keeps only its dates and leaves room to look */
+.card{min-height:38svh}
+.card .card__num,.card .card__title{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.card__time{margin-top:0}
+
+/* text sits on the night: a little more shadow so it holds over painted detail */
+.say,.lede,.q p,.step p,.tl__d,.tl__t,.under,.big,.gm__name,.label h3,.media h3,.media p,.label p:last-child,.since h3,.since p,.epi__q,.epi__zh,.epi__en{text-shadow:0 1px 18px rgba(6,12,16,.7)}
+.step p,.step .step__k{text-shadow:0 1px 3px rgba(6,12,16,.9),0 0 24px rgba(6,12,16,.85)}
+.guide__btn{background:rgba(8,14,19,.55)}
+.guide__list{background:rgba(8,14,19,.94)}
+
+/* XI and the epilogue stay in the light of a dawn sky, not a white page */
+.unit--dawn,.epilogue{color:var(--ink)}
+.epi__dawn{padding-block:8vh 4vh}
+.epi__q,.epi__zh{color:#F6EFE2}
+.epi__cite,.epi__en{color:rgba(243,235,221,.82)}
+.epilogue{padding-block:30vh 10vh}
+.about{background:rgba(9,15,20,.8);border:1px solid rgba(243,235,221,.12);border-radius:14px;padding:clamp(20px,3vw,40px);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.about,.about p,.about summary,.refs li{color:rgba(243,235,221,.9)}
+.about a{color:#F0C98A}
+.about__block{border-bottom-color:rgba(243,235,221,.14)}
+.credit{color:rgba(243,235,221,.7)}
+.credit a{color:#F0C98A}
+.epilogue :focus-visible{outline-color:#F0C98A}
+
+/* the act: the dandelion is the one on the stage, so the form's own picture steps aside;
+   the seeds other readers released still gather above the form */
+.act__bg,.act__scene::after{display:none}
+.act__scene{-webkit-mask-image:none;mask-image:none;overflow:visible}
+.act__plant{visibility:hidden}
+.act__title{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* wide screens: the plum keeps the left of the frame and the sunrise the right; the story reads in between */
+@media (min-width:1100px){
+  .prologue,.unit,.epilogue{padding-left:calc(var(--margin) + 18vw)}
+  .scrolly{grid-template-columns:minmax(0,23rem) minmax(0,1fr)}
+  .scrolly__fig{order:2}
+}
+@media (min-width:1300px){ .prologue,.unit,.epilogue{padding-left:calc(var(--margin) + 22vw)} }
+
+/* a phone held upright: the whole picture stays at the top, and the story is read on the dark below it */
+.portrait .stage{z-index:3;
+  -webkit-mask-image:linear-gradient(#000 var(--stage-h),transparent calc(var(--stage-h) + 56px));mask-image:linear-gradient(#000 var(--stage-h),transparent calc(var(--stage-h) + 56px));
+  opacity:0;transition:opacity .5s}
+.portrait.in-story .stage{opacity:1}
+.portrait body,.portrait{background:#070c11}
+.portrait .stage__read{display:none}
+.portrait .stage__title{top:calc(var(--stage-h) - 58px);left:14px;max-width:72vw;gap:.15rem}
+.portrait .stage__name{font-size:clamp(18px,5vw,24px)}
+.portrait .stage__num{font-size:11px}
+.portrait #story{padding-top:calc(var(--stage-h) + 24px)}
+.portrait .tl__stage,.portrait .scrolly__fig{top:calc(var(--stage-h) + 40px);height:calc(100svh - var(--stage-h) - 40px)}
+.portrait .card{min-height:22svh}
+.portrait .guide{z-index:21}
+.portrait .rail{display:none}
+.portrait.in-story::before{display:none}
+
+@media (prefers-reduced-motion:reduce){
+  .stage__title,.stage__read{transition:none}
+}
+
+/* II: the grandmas' words are simply there to read, line by line as each story comes into view */
+.listen__lines{min-height:0}
+.listen__lines li{opacity:0;transform:translateY(6px);transition:opacity .9s ease,transform .9s ease}
+.gm.in .listen__lines li{opacity:1;transform:none}
+.gm.in .listen__lines li:nth-child(2){transition-delay:.25s}.gm.in .listen__lines li:nth-child(3){transition-delay:.5s}
+.gm.in .listen__lines li:nth-child(4){transition-delay:.75s}.gm.in .listen__lines li:nth-child(5){transition-delay:1s}
+.listen__lines li.listen__silence{color:var(--ink-3);font-style:italic}
+.js .gm.in .gm__since,.js .gm.in .gm__note{opacity:1;transform:none;transition-delay:1.2s}
+.no-js .listen__lines li{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.listen__lines li{transition:none}}
+
+/* I: sources under the figures are links */
+.src a{color:inherit;text-decoration:underline;text-decoration-color:rgba(243,235,221,.35);text-underline-offset:3px}
+.src a:hover,.src a:focus-visible{text-decoration-color:currentColor}
+.under--second{margin-top:2.2rem}
+.under--over{margin-bottom:-.6rem}
+/* I: the note on words is longer now, so it reads at a calmer size */
+#u1 .scene--note .say:not(.say--soft){font-size:clamp(23px,1.75vw,32px);line-height:1.42;max-width:36em;margin-inline:auto}
+#u1 .scene--note .say--soft{max-width:40em;margin-inline:auto}
+
+/* ===== Timeline entries (revised) ===== */
+.tl__k{margin:0 0 10px;font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.tl--beyond .tl__k{color:var(--act)}
+.tl__list li.approx .tl__d{font-style:italic}
+.tl__t p+p{margin-top:.7em}
+.tl__list li.tl--research.lit::after{background:transparent;border:1.5px solid var(--ink)}
+.tl__list li.tl--beyond.lit::after{background:var(--act);box-shadow:0 0 16px 4px rgba(233,181,101,.6)}
+.k--approx{font-family:var(--serif-display);font-size:14px;color:var(--ink-2)}
+
+/* ===== Source trigger (reusable) ===== */
+.cite{display:inline-block;margin-top:12px;padding:4px 0;background:none;border:0;cursor:pointer;
+  font-family:var(--sans);font-size:12.5px;letter-spacing:.06em;color:#a89f92;
+  text-decoration:underline;text-decoration-color:rgba(168,159,146,.4);text-underline-offset:4px;transition:color .18s,text-decoration-color .18s}
+.cite:hover,.cite:focus-visible,.cite[aria-expanded="true"]{color:#D9B784;text-decoration-color:currentColor}
+.cite:focus-visible{outline:1px solid #D9B784;outline-offset:3px;border-radius:2px}
+.cite--inline{margin:0;padding:0;font:inherit;letter-spacing:inherit;color:inherit;text-align:inherit}
+.tl__t .cite{display:block}
+
+/* ===== Source popover ===== */
+.cpop{position:fixed;left:0;top:0;z-index:1000;width:min(340px,calc(100vw - 24px));max-height:min(70vh,560px);overflow:auto;
+  padding:18px 20px;background:#17272F;color:#F2EBDD;border:1px solid rgba(242,235,221,.14);border-radius:7px;
+  box-shadow:0 14px 40px rgba(3,8,12,.45);opacity:0;transition:opacity .18s ease;font-family:var(--sans);font-size:13.5px;line-height:1.5;text-align:left}
+.cpop.on{opacity:1}
+.cpop:focus{outline:none}
+.cpop p{margin:0}
+.cpop__by{font-weight:600;color:#F2EBDD}
+.cpop__yr{font-weight:400;color:rgba(242,235,221,.62)}
+.cpop__title{margin-top:4px!important;font-family:var(--serif-text);font-size:15.5px;line-height:1.4;color:#F2EBDD}
+.cpop__in,.cpop__where{margin-top:4px!important;color:rgba(242,235,221,.62)}
+.cpop__where{font-size:12.5px}
+.cpop__links{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px!important}
+.cpop__links a,.cpop__full{padding:0;background:none;border:0;cursor:pointer;font:inherit;font-size:12.5px;color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.4);text-underline-offset:3px}
+.cpop__links a:hover,.cpop__full:hover,.cpop__links a:focus-visible,.cpop__full:focus-visible{text-decoration-color:currentColor;outline:none}
+.cpop__links a:focus-visible,.cpop__full:focus-visible{box-shadow:0 0 0 1px #D9B784;border-radius:2px}
+.cpop__hr{margin:14px 0;border:0;border-top:1px solid rgba(242,235,221,.12)}
+@media (prefers-reduced-motion:reduce){.cpop{transition:none}}
+
+/* ===== References & Research link and panel ===== */
+.refs-link{margin-top:3.2rem;text-align:center}
+.refs-link__btn{background:none;border:0;padding:6px 2px;cursor:pointer;font-family:var(--sans);font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,235,221,.5);
+  text-decoration:underline;text-decoration-color:rgba(242,235,221,.2);text-underline-offset:5px;transition:color .18s}
+.refs-link__btn:hover,.refs-link__btn:focus-visible{color:#D9B784;text-decoration-color:currentColor}
+.refs-link__btn:focus-visible{outline:1px solid #D9B784;outline-offset:4px}
+html.rp-lock,html.rp-lock body{overflow:hidden}
+.rp{position:fixed;inset:0;z-index:1100;background:#17272F;color:#F2EBDD;opacity:0;transition:opacity .22s ease}
+.rp.open{opacity:1}
+.rp__scroll{height:100%;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:none}
+.rp__in{max-width:780px;margin:0 auto;padding:clamp(28px,7vh,80px) clamp(20px,5vw,40px) 14vh}
+.rp__head{position:relative;padding-bottom:28px;border-bottom:1px solid rgba(242,235,221,.14)}
+.rp .rp__kick{margin:0;font-family:var(--sans);font-size:11.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#D9B784}
+.rp h2{margin:.5rem 0 0;font-family:var(--serif-display);font-weight:500;font-size:clamp(34px,4vw,52px);line-height:1.1}
+.rp__close{position:fixed;top:clamp(14px,2.4vh,26px);right:clamp(14px,2.2vw,34px);z-index:2;display:flex;gap:8px;align-items:center;padding:8px 14px;border-radius:999px;cursor:pointer;
+  background:rgba(23,39,47,.85);border:1px solid rgba(242,235,221,.2);color:#F2EBDD;font-family:var(--sans);font-size:13px;letter-spacing:.06em}
+.rp__close span{font-size:18px;line-height:1}
+.rp__close:hover,.rp__close:focus-visible{border-color:#D9B784;color:#D9B784;outline:none}
+.rp__sec{padding:44px 0 8px;border-bottom:1px solid rgba(242,235,221,.1)}
+.rp h3{margin:0 0 18px;font-family:var(--serif-display);font-weight:500;font-size:clamp(24px,2.4vw,32px);line-height:1.2}
+.rp h3 span{display:inline-block;min-width:2.4em;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;color:#D9B784;vertical-align:middle}
+.rp h4{margin:26px 0 8px;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:rgba(242,235,221,.62)}
+.rp p,.rp li,.rp dd{font-family:var(--serif-text);font-size:17px;line-height:1.6;color:rgba(242,235,221,.86)}
+.rp__intro{margin:0 0 10px;color:rgba(242,235,221,.62)!important;font-size:15.5px!important}
+.rp__about{display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:10px 20px;margin:0}
+.rp__about dt{font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,235,221,.55);padding-top:4px}
+.rp__about dd{margin:0}
+.rp__rq{margin:0;padding-left:1.3em}
+.rp__rq li+li{margin-top:.5em}
+.rp__list{list-style:none;margin:0;padding:0}
+.rp__ref{padding:16px 12px;margin:0 -12px;border-top:1px solid rgba(242,235,221,.08);border-radius:4px;transition:background-color .6s;outline:none}
+.rp__ref:first-child{border-top:0}
+.rp__ref.hl{background:rgba(217,183,132,.13);box-shadow:inset 2px 0 0 #D9B784}
+.rp__apa{margin:0;padding-left:2em;text-indent:-2em;overflow-wrap:anywhere}
+.rp__apa a{color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.35);text-underline-offset:3px}
+.rp__apa a:hover,.rp__apa a:focus-visible{text-decoration-color:currentColor}
+.rp__meta{margin:6px 0 0 2em!important;font-family:var(--sans)!important;font-size:12.5px!important;color:rgba(242,235,221,.55)!important}
+.rp__note{margin:8px 0 0 2em!important;padding:8px 12px;border-left:2px solid rgba(217,183,132,.5);font-family:var(--sans)!important;font-size:13px!important;line-height:1.5!important;color:rgba(242,235,221,.72)!important}
+.rp__sec>.rp__note{margin-left:0!important}
+.rp__note b{color:#D9B784;font-weight:600}
+.rp__closing{margin:56px auto 0!important;max-width:34em;text-align:center;font-family:var(--serif-display)!important;font-style:italic;font-size:clamp(19px,1.8vw,23px)!important;line-height:1.55!important;color:#F2EBDD!important}
+@media (max-width:760px){.rp__about{grid-template-columns:1fr;gap:2px}.rp__about dd{margin-bottom:10px}.rp__close{padding:7px 12px}}
+@media (prefers-reduced-motion:reduce){.rp,.rp__ref{transition:none}}
+
+.about>.credit:first-child{margin-top:0}
+.rp__meta a{color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.35);text-underline-offset:3px}
+.since p.src{margin-top:.6rem;font-family:var(--sans);font-size:12.5px;color:var(--ink-3)}
+/* every entry keeps a kicker row, so all the years sit on one line */
+.tl__k{height:1.5em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:760px){.tl__k{font-size:10.5px;letter-spacing:.12em}}
+/* the same date height everywhere, so the text under every year starts on one line too */
+.tl__d{display:flex;align-items:flex-end;min-height:calc(clamp(26px,2.2vw,38px) * 1.1)}
+.tl__d--long{font-size:clamp(20px,1.55vw,27px);white-space:nowrap}
+@media (max-width:760px){.tl__d--long{white-space:normal}}
+.rp__about a{color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.35);text-underline-offset:3px}
+/* Chapter IX: the survivors still living, by country */
+.world{display:flex;flex-direction:column;gap:clamp(12px,2vh,22px);width:min(100%,560px)}
+.world__row{display:grid;grid-template-columns:9.5rem minmax(0,1fr);align-items:center;gap:18px;transition:opacity .7s}
+.world__row.dim{opacity:.22}
+.world__c{margin:0;display:flex;justify-content:space-between;gap:10px;font-family:var(--sans);font-size:14px;letter-spacing:.04em;color:var(--ink-2)}
+.world__c span{font-family:var(--serif-display);font-size:20px;line-height:1;color:#D9B784;font-variant-numeric:lining-nums}
+.world__dots{display:flex;flex-wrap:wrap;gap:clamp(7px,.8vw,11px)}
+.world__dots i{width:clamp(16px,1.6vw,24px);aspect-ratio:1;border-radius:50%;background:var(--ink);box-shadow:0 0 10px rgba(244,226,160,.5);transition:box-shadow .7s,background .7s}
+.world__row.on i{background:#fff6e0;box-shadow:0 0 18px 4px rgba(244,226,160,.75)}
+.world.unknown .world__dots::after{content:"";width:clamp(16px,1.6vw,24px);aspect-ratio:1;border-radius:50%;border:1.5px dashed rgba(242,235,221,.45)}
+.say--gold{color:#D9B784!important;font-style:italic}
+@media (max-width:760px){
+  .world{gap:8px;width:min(92vw,420px)}
+  .world__row{grid-template-columns:7.2rem minmax(0,1fr);gap:10px}
+  .world__c{font-size:12px}.world__c span{font-size:16px}
+  .world__dots{gap:5px}.world__dots i,.world.unknown .world__dots::after{width:12px}
+}
+
+/* a quiet link to the film: no player, no autoplay */
+.say--soft+.say--soft{margin-top:.9rem}
+.watch{margin-top:2rem;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:var(--sans)}
+.watch a{font-size:14px;letter-spacing:.08em;color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.35);text-underline-offset:5px;transition:text-decoration-color .18s,color .18s}
+.watch a:hover,.watch a:focus-visible{color:#E9C998;text-decoration-color:currentColor}
+.watch a:focus-visible{outline:1px solid #D9B784;outline-offset:4px;border-radius:2px}
+.watch span{font-size:12px;letter-spacing:.04em;color:var(--ink-3)}
+
+/* Chapter II: seeing them, listening to them, choosing to listen */
+.hear{max-width:660px;margin-inline:auto;text-align:center;padding-block:6vh 4vh}
+.hear__stage{display:flex;flex-direction:column;align-items:center;padding-block:14vh}
+.hear__stage:first-child{padding-top:4vh}
+.hear__lead{margin:0;font-family:var(--serif-display);font-weight:400;font-size:clamp(30px,2.6vw,42px);line-height:1.25;color:var(--ink);text-wrap:balance}
+.hear__body{margin:1.4rem 0 0;font-family:var(--serif-text);font-size:clamp(18px,1.25vw,20px);line-height:1.7;color:rgba(242,235,221,.86);max-width:34em}
+.hear__rule{display:block;width:72px;height:1px;background:rgba(242,235,221,.28);margin-bottom:1.6rem}
+.hear__eyebrow{margin:0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:#C9A978}
+.hear__eyebrow+.hear__body{margin-top:1rem}
+.hear .cite{margin-top:14px}
+.hear__reflect{margin:0;font-family:var(--serif-display);font-style:italic;font-size:clamp(24px,1.9vw,28px);line-height:1.4;color:var(--ink)}
+.hear__link{margin:1.6rem 0 0;font-family:var(--sans)}
+.hear__link a{font-size:14px;letter-spacing:.06em;color:#D9B784;text-decoration:underline;text-decoration-color:rgba(217,183,132,.35);text-underline-offset:5px;transition:color .18s,text-decoration-color .18s}
+.hear__link a:hover,.hear__link a:focus-visible{color:#E9C998;text-decoration-color:currentColor}
+.hear__link a:focus-visible{outline:1px solid #D9B784;outline-offset:4px;border-radius:2px}
+.hear__lead,.hear__body,.hear__reflect{text-shadow:0 1px 18px rgba(6,12,16,.7)}
+@media (max-width:760px){.hear{padding-inline:6vw}.hear__stage{padding-block:10vh}}
+.hear__inline{color:inherit;text-decoration:underline;text-decoration-color:rgba(217,183,132,.5);text-underline-offset:4px;transition:color .18s,text-decoration-color .18s}
+.hear__inline:hover,.hear__inline:focus-visible{color:#E9C998;text-decoration-color:currentColor}
+.hear__inline:focus-visible{outline:1px solid #D9B784;outline-offset:3px;border-radius:2px}
+
+/* Chapter II grandmas: the landscape dims and blurs behind them, and each portrait fills 80% of the window */
+:root{--gmf:0}
+.stage__gl,.stage__life{filter:blur(calc(var(--gmf) * 8px)) saturate(calc(1 - var(--gmf) * .15))}
+/* a deep, diffused wash built from the blues of the night photograph, deepening with scroll */
+.stage::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;opacity:calc(var(--gmf) * .5);
+  background:
+    radial-gradient(60% 55% at 18% 22%,rgba(30,58,80,.75),transparent 70%),
+    radial-gradient(55% 60% at 84% 30%,rgba(22,44,66,.7),transparent 72%),
+    radial-gradient(70% 60% at 62% 88%,rgba(17,36,54,.8),transparent 70%),
+    radial-gradient(50% 45% at 8% 85%,rgba(26,48,62,.6),transparent 70%),
+    linear-gradient(170deg,#0f1f2d 0%,#0b1824 45%,#0a1520 100%)}
+@media (prefers-reduced-motion:reduce){.stage::after{transition:opacity .4s}}
+.gm__name{color:var(--act);transition:color .9s ease}
+.js .gm:not(.in) .gm__name{color:var(--ink)}
+.gm,.gm--flip{width:80vw;max-width:none;margin-inline:auto}
+@media (prefers-reduced-motion:reduce){.stage__gl,.stage__life{transition:none}}
+/* centre the grandma portraits on the window itself, not on the story column */
+#u2{--pl:var(--margin)}
+@media (min-width:1100px){#u2{--pl:calc(var(--margin) + 18vw)}}
+@media (min-width:1300px){#u2{--pl:calc(var(--margin) + 22vw)}}
+#u2 .gm{width:80vw;margin-left:calc(10vw - var(--pl));margin-right:0}
+@media (max-width:760px){#u2 .gm{width:auto;margin-inline:0}}
+/* Chapter I film introduction: clear the timeline first, then hold the text in the middle of the screen */
+.scene--film{min-height:100svh;margin-top:40svh;padding-block:0;justify-content:center}
+@media (max-width:760px){.scene--film{margin-top:24svh}}
+
+/* Chapter II opening: all three stages on one screen, revealed one after another */
+.hear{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:8vh}
+.hear__stage,.hear__stage:first-child{padding-block:0}
+.hear__stage+.hear__stage{margin-top:clamp(28px,5vh,52px)}
+.hear__stage:nth-child(2).rv{transition-delay:.6s}
+.hear__stage:nth-child(3).rv{transition-delay:1.2s}
+@media (max-width:760px){.hear{padding-block:6vh}.hear__stage,.hear__stage:first-child{padding-block:0}}
+@media (prefers-reduced-motion:reduce){.hear__stage.rv{transition-delay:0s}}
+
+/* Chapter II grandmas: refreshed copy. Cao: the researcher's reflection sits on its own quieter layer; Adela: her words are the centre */
+.gm .listen__lines li{margin-bottom:.7em}
+.gm__reflect{margin-top:2rem;padding-top:1.4rem;border-top:1px solid rgba(201,169,120,.35);max-width:30em}
+.gm__reflect p{margin:0;font-family:var(--serif-text);font-size:17px;line-height:1.6;color:var(--ink-2)}
+.gm__reflect p.gm__reflect-last{margin-top:1rem;font-family:var(--serif-display);font-style:italic;font-size:clamp(21px,1.6vw,26px);line-height:1.4;color:#D9B784}
+.js .gm__reflect{opacity:0;transform:translateY(8px);transition:opacity 1s ease,transform 1s ease}
+.js .gm.in .gm__reflect{opacity:1;transform:none;transition-delay:1.2s}
+.gm__lead{margin:0 0 .6rem;font-family:var(--serif-text);font-size:17px;line-height:1.6;color:var(--ink-2);max-width:32em}
+.gm__lead+.listen--quote{margin-top:1.6rem}
+.gm--quote-gap,.gm .listen--quote{padding-left:18px;border-left:2px solid rgba(201,169,120,.55)}
+.gm__note--next{margin-top:.8rem}
+@media (prefers-reduced-motion:reduce){.js .gm__reflect{transition:none}}
+
+/* II closing: a question, revealed line by line through scrolling */
+.scene--cost{min-height:150svh;display:flex;flex-direction:column;justify-content:center;padding-block:20svh}
+.scene--cost .say--echo{margin:0}
+.cost__by{margin:.9rem 0 0;font-family:var(--sans);font-size:13px;letter-spacing:.04em;color:var(--ink-3)}
+.cost__lead{margin-top:22svh!important}
+.cost__q{margin-top:6svh!important;color:#D9B784;font-size:clamp(28px,2.6vw,44px)}
+/* III opening statement */
+.scene--iso{min-height:100svh;display:flex;flex-direction:column;justify-content:center}
+.scene--iso .say--soft{margin-top:1.2rem}
+.scene--iso .src{margin-top:1.6rem}
+/* III rings: slow, warm-gold active layer; numbered steps; every step fits in the window */
+.rings circle{transition:fill 1.4s ease,stroke 1.4s ease,stroke-width 1.4s ease}
+.rings text{transition:fill 1.4s ease,opacity 1.6s ease}
+.rings--rest text{opacity:0}
+.rings__me{transition:opacity 1.6s ease}
+.step__n{margin:0 0 .4rem!important;font-family:var(--sans)!important;font-size:11.5px!important;font-weight:600;letter-spacing:.2em;color:#C9A978!important}
+#rings .step{transition:opacity 1s ease}
+#rings .step p+p{margin-top:.7rem}
+#rings .step .src{margin-top:1rem}
+#rings .step--rest{min-height:80svh}
+.rings__note{margin:0 auto;max-width:34em;text-align:center;font-family:var(--sans);font-size:12px;line-height:1.6;color:var(--ink-3)}
+/* III closing: its own full-viewport scene */
+.scene--whose{min-height:160svh;display:flex;flex-direction:column;justify-content:center;padding-block:24svh}
+.whose__a{color:#EFE6D4!important;margin:0}
+.whose__a+.whose__a{margin-top:1rem!important}
+.whose__q{margin-top:28svh!important;margin-bottom:30svh!important;font-family:var(--serif-display);font-size:clamp(34px,3.4vw,58px)!important;color:#D9B784}
+@media (max-width:760px){
+  .cost__lead{margin-top:14svh!important}
+  .whose__q{margin-top:18svh!important;margin-bottom:20svh!important}
+  #rings .step p{font-size:15.5px;line-height:1.55}
+  #rings .step>*{margin:0!important}
+  #rings .step .step__n{padding-top:14px}
+  #rings .step .step__k{padding-top:2px;font-size:26px}
+  #rings .step{min-height:80svh}
+}
+@media (prefers-reduced-motion:reduce){.rings circle,.rings text{transition:none}}
+
+/* II → III: a shorter passage between the chapters; the stage still crosses over within the same scroll span */
+.scene--cost{min-height:100svh;padding-block:10svh}
+.cost__lead{margin-top:12svh!important}
+.cost__q{margin-top:4svh!important}
+#u2{padding-bottom:4vh}
+#u3{padding-top:0}
+.scene--iso{min-height:72svh}
+#rings .scrolly__steps{padding-top:14svh}
+@media (max-width:760px){.cost__lead{margin-top:9svh!important}#rings .scrolly__steps{padding-top:30svh}}
+
+/* III: the note stays under the circles; the circles settle, then the closing reflection follows after a short breath */
+#rings .scrolly__fig .rings__note{margin:clamp(14px,2.4vh,26px) auto 0;max-width:30em;padding:0 12px}
+#rings .scrolly__steps{padding-bottom:18svh}
+#rings .step--rest{min-height:50svh}
+.scene--whose{min-height:0;padding-block:14svh 22svh}
+.whose__q{margin-top:20svh!important;margin-bottom:0!important}
+@media (max-width:760px){
+  #rings .scrolly__fig .rings__note{font-size:10.5px;margin-top:8px;line-height:1.45}
+  .scene--whose{padding-block:10svh 16svh}
+  .whose__q{margin-top:14svh!important}
+}
+/* chapter-to-chapter rhythm: about 0.6 of a screen from a chapter's last line to the next chapter's first */
+#u9{padding-bottom:36vh}
+.epilogue{padding-top:16vh}
+@media (max-width:760px){.epilogue{padding-top:6vh}}
+#u10{padding-bottom:0}
+@media (max-width:760px){#u10 .epi__dawn{min-height:50svh;padding-bottom:0}.epilogue{padding-top:0}}
+/* once the fifth layer has been read, the circles, their note and the text leave together */
+#rings .step[data-step="4"].on{opacity:var(--fade,1);transition:none}
+/* III: the circles and their note sit in the space below the chapter navigation, with equal room above and below */
+@media (min-width:761px){
+  #rings .scrolly__fig{box-sizing:border-box;padding-top:calc(clamp(16px,2.4vh,26px) + 52px);padding-bottom:clamp(16px,2.4vh,26px)}
+  #rings .scrolly__fig svg{width:min(100%,calc(100svh - 230px))}
+}
+#rings.is-rest .step{opacity:0!important}
+.cont__text p:not(.who){margin-top:.8rem;font-family:var(--serif-text);font-size:18px;line-height:1.6;color:var(--ink-2)}
+/* V: the "where do the grandmas stand?" button: the original pill, quiet at rest, a faint warm glow on hover */
+#contWhere{border:1px solid rgba(242,235,221,.22);border-radius:999px;background:transparent;padding:13px 22px;font-size:12px;letter-spacing:.16em;color:var(--ink-2);text-decoration:none;box-shadow:0 0 0 rgba(233,181,101,0);transition:border-color .5s ease,color .5s ease,box-shadow .6s ease,background .5s ease}
+#contWhere:hover,#contWhere:focus-visible{background:rgba(233,181,101,.04);border-color:rgba(233,181,101,.5);color:var(--ink);box-shadow:0 0 18px rgba(233,181,101,.18),inset 0 0 10px rgba(233,181,101,.06)}
+#contWhere:focus{outline:none}
+#contWhere:focus-visible{outline:1px solid rgba(233,181,101,.35);outline-offset:4px}
+/* V → VI: a tighter passage from the closing question into December 2015 */
+#u5 > .scene:last-child{min-height:0;padding-block:18vh 8vh}
+#u5{padding-bottom:6vh}
+#u6 > .card{min-height:26svh}
+@media (max-width:760px){#u5 > .scene:last-child{padding-block:14vh 6vh}}
+.letter__src a{color:inherit;text-decoration:underline;text-decoration-color:rgba(107,106,99,.45);text-underline-offset:3px}.letter__src a:hover{color:#3d3c37}
+
+/* VI: the agreement sheet. A summary first, two clearly separated parts, and a status you can read at a glance */
+.letter__head{border-bottom:0;padding-bottom:0;margin-bottom:10px}
+.letter__intro{margin:0 0 22px;font-family:var(--serif-text);font-size:17px;line-height:1.55;color:#55584f}
+.letter__sum{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin:0;padding:14px 0;border-top:1px solid rgba(36,41,43,.25);border-bottom:1px solid rgba(36,41,43,.25);
+  font:600 12.5px/1.3 var(--sans);letter-spacing:.06em;max-height:0;opacity:0;overflow:hidden;padding-block:0;transition:max-height .6s ease,opacity .6s ease,padding .6s ease}
+.letter.held .letter__sum{max-height:8em;opacity:1;padding-block:14px}
+.sum__lead{flex-basis:100%;font-family:var(--serif-display);font-size:clamp(20px,1.7vw,26px);font-weight:400;letter-spacing:0;color:#24292b}
+.sum__n{display:inline-flex;align-items:center;gap:6px;text-transform:uppercase}
+.sum__n.no{color:#9c3b26}.sum__n.part{color:#9a6312}.sum__n.na{color:#6b6a63}
+.letter__list .grp{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:baseline;margin-top:34px;padding:18px 0 14px;border-top:2px solid #24292b;border-bottom:1px solid rgba(36,41,43,.25);font:inherit;letter-spacing:0;text-transform:none;color:#24292b}
+.letter__list .grp:first-child{margin-top:26px}
+.grp__k{grid-row:span 2;align-self:start;display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid #24292b;border-radius:50%;font:600 13px/1 var(--sans);letter-spacing:0}
+.grp__t{font-family:var(--serif-display);font-size:clamp(21px,1.7vw,26px);line-height:1.2}
+.grp__d{margin-top:4px;font-family:var(--sans);font-size:13px;line-height:1.45;color:#6b6a63}
+.letter__list li:not(.grp){padding:16px 0 16px 44px}
+.letter__st{display:inline-flex;justify-content:flex-end;align-items:center;gap:6px;white-space:nowrap}
+.letter__st i{font-style:normal;font-size:13px}
+.letter__list li{grid-template-columns:minmax(0,1fr) 9.5em}
+.letter__why{font-size:15.5px;color:#4d5048}
+@media (max-width:760px){
+  .letter__list li:not(.grp){padding-left:0}
+  .letter__list li{grid-template-columns:1fr}
+  .letter__st{justify-content:flex-start}
+}
+.letter__st i svg,.sum__n i svg{display:block}
+
+/* VII opening: the carrier line, then a single small seed drifting before the journey begins */
+.carry__line{margin-top:1.6rem!important;font-size:clamp(24px,2vw,34px)!important}
+.carry__seed{margin:1.4rem 0 .2rem!important;line-height:0}
+.carry__seed img{width:clamp(26px,2.2vw,34px);height:auto;opacity:.9;filter:drop-shadow(0 0 10px rgba(244,226,160,.35));animation:carrySeed 6s ease-in-out infinite;transform-origin:50% 80%}
+@keyframes carrySeed{0%,100%{transform:translate(0,0) rotate(-6deg)}50%{transform:translate(6px,-8px) rotate(5deg)}}
+@media (prefers-reduced-motion:reduce){.carry__seed img{animation:none}}
+
+/* ---- 400,000: about this estimate ---- */
+.cpop--wide{width:min(420px,calc(100vw - 24px));max-height:min(78vh,640px)}
+.cpop__about p{margin:0 0 .7rem!important;font-family:var(--serif-text);font-size:15px;line-height:1.5;color:rgba(242,235,221,.86)}
+.cpop__about .cpop__h{margin:0 0 .5rem!important;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--act)}
+.cpop__about .cpop__h--refs{margin:1.1rem 0 .6rem!important;padding-top:.9rem;border-top:1px solid rgba(242,235,221,.14)}
+.cpop__role{margin-top:6px!important;font-size:12.5px;line-height:1.45;color:rgba(242,235,221,.7);font-style:italic}
+
+/* ---- I: Shanghai, 1931 ---- */
+.scene--origin{max-width:40rem;margin-inline:auto;text-align:left;align-items:flex-start;gap:0}
+.origin__k{font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-3)}
+.origin__k b{font-family:var(--serif-display);font-weight:400;font-size:2.1em;letter-spacing:.04em;color:var(--ink);vertical-align:-.12em;margin-inline:.1em}
+.origin__p{margin-top:1.3rem;font-family:var(--serif-text);font-size:clamp(18px,1.3vw,22px);line-height:1.65;color:var(--ink-2);text-shadow:0 1px 18px rgba(6,12,16,.7)}
+.origin__p b{font-weight:500;color:var(--ink)}
+.scene--origin .src{margin-top:1rem}
+.origin__turn{align-self:center;text-align:center;margin-top:clamp(3.5rem,9vh,6rem);font-family:var(--serif-display);font-size:clamp(25px,2.25vw,40px);line-height:1.3;color:var(--ink);text-wrap:balance;text-shadow:0 1px 18px rgba(6,12,16,.7)}
+
+/* Chapter I → II: a shorter pause between the film introduction and "The act of listening" */
+.scene--film{min-height:80svh}
+#u1{padding-bottom:4vh}
+#u2 > .card{min-height:12svh}
+.hear{min-height:62svh;padding-block:2vh 6vh}
+
+/* the chapter number and name in the top-left corner are not shown */
+.stage__title{display:none!important}
+#journey .step p:not(.step__k)+p:not(.src){margin-top:.8em}
+
+/* ---- VIII: humanity, memory, historical evidence ---- */
+/* VIII: three seeds landing, same scene language as VII */
+.scene--carry{min-height:78svh;gap:1.1rem}
+.scene--carry .carry__seed{margin:0 0 .3rem!important}
+.carry__k{margin:0;font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#D9B784;text-shadow:0 1px 3px rgba(6,12,16,.9),0 0 24px rgba(6,12,16,.85)}
+.scene--carry .say--soft{margin-top:.2rem}
+.carry__long{font-size:clamp(22px,1.7vw,30px)!important;line-height:1.4!important;max-width:30em}
+.carry__q{margin:1.6rem auto 0;max-width:36rem}
+.carry__q p{font-size:clamp(20px,1.6vw,27px);color:var(--ink-2)}
+.scene--carryend{min-height:90svh;gap:.6rem}
+.carry__end{font-size:clamp(28px,2.6vw,44px)!important;line-height:1.3!important;max-width:22em}
+.scene--carryend .src{margin-top:1.4rem}
+
+/* closing scene: the final message, revealed in three quiet steps as dawn arrives */
+#u10 .epi__close{min-height:100svh;padding-block:12vh}
+.close{width:min(100%,38rem);margin-inline:auto;padding-inline:var(--margin,24px);opacity:1!important;transform:none!important}
+.close p{margin:0;font-family:var(--serif-display);text-align:center;text-wrap:balance;text-shadow:0 1px 22px rgba(6,12,16,.75),0 0 2px rgba(6,12,16,.35);opacity:0;transform:translateY(14px);transition:opacity 2.4s ease,transform 2.4s cubic-bezier(.2,.6,.2,1)}
+.close__p1{font-style:italic;font-size:clamp(23px,2vw,34px);line-height:1.5;color:#D9B784}
+.close__p2{margin-top:clamp(2.6rem,7vh,4.2rem)!important;font-size:clamp(25px,2.2vw,38px);line-height:1.5;color:#F6EFE2}
+.close__sig{margin-top:clamp(1.8rem,4.5vh,2.8rem)!important;text-align:right!important;font-family:var(--serif-text)!important;font-style:italic;font-size:clamp(15px,1.1vw,18px);letter-spacing:.03em;color:rgba(243,235,221,.78)}
+.close.in p{opacity:1;transform:none}
+.close.in .close__p2{transition-delay:1.6s}
+.close.in .close__sig{transition-delay:3.4s}
+@media (prefers-reduced-motion:reduce){.close p{transform:none;transition:opacity .6s}.close.in .close__p2,.close.in .close__sig{transition-delay:0s}}
+
+/* IX count: dots and last text leave together */
+#count .step[data-step="2"].on{opacity:var(--fade,1);transition:none}
+#count .scrolly__steps{padding-bottom:18svh}
+#count .step--gil .step__k{font-size:clamp(24px,2vw,34px)}
+
+/* footer: one slim, centred line with no panel */
+.epilogue .about{max-width:none;width:100%;margin:4vh auto 0;padding:14px var(--margin,24px) 18px;background:none;border:0;border-radius:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:4px 18px;text-align:center}
+.epilogue .about .credit,.epilogue .about .refs-link{margin:0!important;font-family:var(--sans);font-size:11px;line-height:1.5;letter-spacing:.02em;color:rgba(243,235,221,.55);text-shadow:0 1px 10px rgba(6,12,16,.8)}
+.epilogue .about .credit:first-child{flex-basis:100%;max-width:none}
+.epilogue .about .refs-link__btn{font-size:11px;padding:0 2px;letter-spacing:.12em}
+/* footer line centred on the whole screen, not the text column */
+.epilogue .about{box-sizing:border-box;width:calc(100% + 2 * var(--margin));margin-left:calc(-1 * var(--margin));padding-inline:var(--margin)}
+@media (min-width:1100px){.epilogue .about{width:calc(100% + 2 * var(--margin) + 18vw);margin-left:calc(-1 * (var(--margin) + 18vw))}}
+@media (min-width:1300px){.epilogue .about{width:calc(100% + 2 * var(--margin) + 22vw);margin-left:calc(-1 * (var(--margin) + 22vw))}}
+/* footer: two short lines, no glow behind the text */
+.epilogue .about .credit,.epilogue .about .refs-link{text-shadow:none}
+.epilogue .about .credit{flex-basis:100%;max-width:none}
+.epilogue .about .credit:nth-child(3){flex-basis:auto}
+.epilogue .about{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+/* closing statement: centred on the whole screen, column half the screen wide */
+#u10 .epi__close{box-sizing:border-box;width:calc(100% + 2 * var(--margin));margin-left:calc(-1 * var(--margin));padding-inline:0;min-height:100svh;justify-content:center;align-items:center}
+@media (min-width:1100px){#u10 .epi__close{width:calc(100% + 2 * var(--margin) + 18vw);margin-left:calc(-1 * (var(--margin) + 18vw))}}
+@media (min-width:1300px){#u10 .epi__close{width:calc(100% + 2 * var(--margin) + 22vw);margin-left:calc(-1 * (var(--margin) + 22vw))}}
+#u10 .close{width:50vw;max-width:none;padding-inline:0}
+@media (max-width:760px){#u10 .close{width:auto;padding-inline:var(--margin)}}
+/* closing: the final line smaller than the gold line above it */
+#u10 .close__p2{font-size:clamp(16px,1.15vw,20px);line-height:1.7}
+/* footer text column: half the screen */
+.epilogue .about .credit:not(:nth-child(3)){box-sizing:border-box;flex:0 0 100%;max-width:none;padding-inline:calc(50% - 25vw)}
+@media (max-width:760px){.epilogue .about .credit:not(:nth-child(3)){padding-inline:0}}
+/* form heading visible again */
+.act__form .act__title{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto;white-space:normal;font-size:clamp(24px,1.9vw,32px);line-height:1.25;text-wrap:balance}

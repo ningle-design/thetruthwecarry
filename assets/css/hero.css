@@ -1,0 +1,160 @@
+/* An Unfinished Apology — hero
+   Colours and type are set here so they are easy to change. */
+:root{
+  --midnight:#17272F;
+  --slate:#35474F;
+  --ivory:#F2EBDD;
+  --champagne:#D9B784;
+  --gold:#D8A050;
+  --meadow:#69705A;
+  --glow:244,226,160;            /* pale yellow around the dandelion (r,g,b) */
+  --margin:6vw;
+  --serif-display:"Cormorant Garamond","Bodoni Moda",Georgia,serif;
+  --serif-text:"EB Garamond","Libre Baskerville",Georgia,serif;
+  --sans:"Source Sans 3","Source Sans Pro",system-ui,sans-serif;
+  /* dandelion: width of the image, and where its head sits */
+  --fw:min(15.5vw, 28vh);
+  --head-x:31vw;
+  --head-y:60vh;
+  /* how far the visitor scrolls through the hero before it moves on */
+  --hold:100vh;
+  --p:0;          /* scroll progress through the hero, 0 to 1, set by hero.js */
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--midnight);color:var(--ivory);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+p{margin:0}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* Hero: the scene stays in place while the visitor scrolls about half a screen, then moves on */
+.hero{position:relative;height:calc(100vh + var(--hold));height:calc(100svh + var(--hold));background:var(--midnight)}
+.hero__stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate}
+.hero__bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 70%;z-index:-3;opacity:0;transition:opacity 1.4s ease;
+  transform-origin:72% 62%;will-change:transform}
+/* the landscape drifts slowly with the scroll: a gentle push in towards the sunrise */
+@media (prefers-reduced-motion:no-preference){.hero__bg{transform:translate3d(0,calc(var(--p) * -2.5%),0) scale(calc(1.03 + var(--p) * .07))}}
+.is-ready .hero__bg{opacity:1}
+.hero__atmos{position:absolute;inset:0;z-index:-2;pointer-events:none;
+  background:
+    linear-gradient(90deg, rgba(23,39,47,.78) 0%, rgba(23,39,47,.5) 28%, rgba(23,39,47,.12) 55%, rgba(23,39,47,0) 72%),
+    linear-gradient(180deg, rgba(23,39,47,.55) 0%, rgba(23,39,47,.18) 34%, rgba(23,39,47,0) 50%, rgba(12,20,24,.08) 78%, rgba(12,20,24,.5) 100%);
+}
+
+/* Invisible 12-column editorial grid */
+.hero__grid{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:1.6vw;
+  grid-template-rows:auto auto 1fr;height:100%;padding:clamp(28px,4.6vh,56px) var(--margin) clamp(72px,10vh,112px)}
+
+.hero__top{grid-column:1/13;grid-row:1;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px 24px;position:relative;z-index:5}
+.hero__credit{font-family:var(--serif-display);font-weight:500;font-size:clamp(18px,1.3vw,25px);letter-spacing:.03em;color:rgba(242,235,221,.78);text-shadow:0 1px 12px rgba(10,18,22,.5)}
+.hero__identity{font-family:var(--serif-display);font-weight:500;font-size:clamp(18px,1.3vw,25px);letter-spacing:.03em;color:rgba(242,235,221,.9)}
+
+/* text sits on its own layer, above the landscape, the flower and the seeds */
+.hero__titleblock,.hero__statement,.hero__scroll{position:relative;z-index:5}
+.hero__titleblock{grid-column:1/13;grid-row:2;justify-self:center;align-self:start;text-align:center;margin-top:clamp(50px,10vh,130px);
+  opacity:clamp(0, calc(1 - var(--p) * 2.6), 1);transform:translateY(calc(var(--p) * -26vh))}
+.statement-on .hero__titleblock{pointer-events:none}
+.hero__title{margin:0;font-weight:400;line-height:1}
+.hero__write{display:block;margin:0 auto;width:clamp(300px,50vw,980px);height:auto;overflow:visible}
+.hero__write text{font-family:var(--serif-display);font-weight:400;font-size:118px;letter-spacing:-.3px;fill:var(--ivory);stroke:var(--ivory);stroke-width:.9px;stroke-linejoin:round}
+
+/* Handwriting: each line is traced with a pen-like stroke from left to right, then filled in */
+@media (prefers-reduced-motion:no-preference){
+  .js .hero__write text{fill-opacity:0;stroke-dasharray:420;stroke-dashoffset:420;clip-path:inset(-20% 100% -20% 0)}
+  .is-writing .hero__write text{animation:pen 3s cubic-bezier(.45,.05,.4,1) .25s forwards,trace 3.2s cubic-bezier(.5,0,.35,1) .25s forwards,ink 1.2s ease 2.9s forwards}
+}
+@keyframes pen{to{clip-path:inset(-20% -2% -20% 0)}}
+@keyframes trace{to{stroke-dashoffset:0}}
+@keyframes ink{to{fill-opacity:1;stroke-width:0}}
+
+/* the dedication waits until the title has finished writing */
+.hero__memorial{opacity:0;transform:translateY(8px);transition:opacity 1.6s ease,transform 1.6s cubic-bezier(.2,.6,.2,1)}
+.title-done .hero__memorial,.no-js .hero__memorial{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.hero__memorial{transform:none}}
+.hero__memorial{margin:clamp(18px,3vh,34px) auto 0;text-shadow:0 1px 14px rgba(10,18,22,.6)}
+.hero__date{font-family:var(--serif-display);font-weight:500;font-size:clamp(24px,1.75vw,34px);color:var(--ivory);letter-spacing:.01em}
+.hero__dedication{margin:10px auto 0;max-width:58ch;text-wrap:balance;font-family:var(--serif-text);font-size:clamp(18px,1.25vw,24px);line-height:1.5;color:rgba(242,235,221,.84)}
+
+/* The author's statement — revealed after scrolling */
+.hero__statement{grid-column:1/13;grid-row:2;justify-self:center;align-self:start;text-align:center;margin-top:clamp(50px,10vh,130px);max-width:30em;
+  font-family:var(--serif-display);font-weight:400;font-size:clamp(20.24px,1.656vw,33.12px);line-height:1.42;color:var(--ivory);text-shadow:0 1px 20px rgba(23,39,47,.75);
+  pointer-events:none;
+  /* comes in only once the title has gone: from 45% to 70% of the way through */
+  opacity:clamp(0, calc((var(--p) - .45) * 4), 1);transform:translateY(calc((1 - clamp(0, calc((var(--p) - .45) * 4), 1)) * 18px))}
+.hero__statement p{text-wrap:balance}
+.hero__statement p+p{margin-top:.9em}
+.statement-on .hero__statement{pointer-events:auto}
+.no-js .hero__statement{opacity:1;transform:none}
+
+/* Scroll indicator */
+.hero__scroll{position:absolute;left:50%;bottom:clamp(18px,3.4vh,38px);transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:9px;
+  font-family:var(--sans);font-weight:600;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:rgba(242,235,221,.85);text-decoration:none;padding:6px 10px;text-shadow:0 1px 10px rgba(10,18,22,.8)}
+.hero__scroll span,.hero__scroll svg{animation:bob 3.2s ease-in-out infinite}
+.hero__scroll svg{animation-name:drift-down}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+@keyframes drift-down{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(5px);opacity:1}}
+.hero__scroll:focus-visible,.dandelion__trigger:focus-visible{outline:1px solid var(--champagne);outline-offset:6px}
+
+/* Dandelion (desktop: a layer placed on the landscape) */
+.dandelion{position:absolute;margin:0;z-index:1;width:var(--fw);left:calc(var(--head-x) - var(--fw)*.512);top:calc(var(--head-y) - var(--fw)*.464)}
+.dandelion__plant{position:relative;width:100%;aspect-ratio:547/781}
+.dandelion__sway{position:relative;width:100%;height:100%;transform-origin:6% 100%;
+  -webkit-mask-image:linear-gradient(180deg,#000 72%,transparent 97%);mask-image:linear-gradient(180deg,#000 72%,transparent 97%)}
+.dandelion__img{display:block;width:100%;height:100%;filter:brightness(.9) saturate(.92) sepia(.08)}
+@media (prefers-reduced-motion:no-preference){.dandelion__sway{animation:sway 9s ease-in-out infinite}}
+@keyframes sway{0%,100%{transform:rotate(-.35deg)}50%{transform:rotate(.55deg)}}
+
+/* A soft, pale-yellow halo that breathes slowly, inviting a hover */
+.dandelion__glow{position:absolute;left:51.2%;top:32.5%;width:185%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(circle closest-side,rgba(var(--glow),.55) 0%,rgba(var(--glow),.42) 48%,rgba(var(--glow),.2) 60%,rgba(var(--glow),.07) 76%,rgba(var(--glow),0) 100%);
+  opacity:.75;transition:opacity 2s ease}
+@media (prefers-reduced-motion:no-preference){.dandelion__glow{animation:breathe 4.8s ease-in-out infinite}}
+@keyframes breathe{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(.95)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.04)}}
+.has-touched .dandelion__glow{animation-duration:7s}
+.dandelion__trigger{position:absolute;left:3%;top:13%;width:97%;aspect-ratio:1;border-radius:50%;border:0;padding:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+/* Seeds (layer 04) */
+.seeds{position:absolute;inset:0;pointer-events:none;z-index:2;overflow:hidden}
+.seed{position:absolute;left:0;top:0;transform-origin:50% 40%;will-change:transform,opacity;filter:brightness(.92) sepia(.06)}
+
+/* The line that appears beside the flower, on its left */
+.carry-line{position:absolute;z-index:5;right:calc(100% - var(--head-x) + var(--fw) * .56);top:calc(var(--head-y) - 1.9em);max-width:15ch;text-align:right;
+  font-family:var(--serif-display);font-weight:500;font-size:clamp(21px,1.5vw,30px);line-height:1.3;color:var(--champagne);text-shadow:0 1px 16px rgba(23,39,47,.7);
+  opacity:0;transform:translateY(8px);transition:opacity 2s ease,transform 2s ease;pointer-events:none}
+.carry-line.is-shown{opacity:1;transform:none}
+.statement-on .carry-line{opacity:0}
+
+/* Entrance */
+.reveal{opacity:0;transform:translateY(10px)}
+.is-ready .reveal{opacity:1;transform:none;transition:opacity 1.4s ease var(--d,0s),transform 1.4s cubic-bezier(.2,.6,.2,1) var(--d,0s)}
+.hero__scroll.reveal{transform:translate(-50%,10px)}
+.is-ready .hero__scroll.reveal{transform:translateX(-50%)}
+@media (prefers-reduced-motion:reduce){.reveal,.hero__scroll.reveal{transform:none}.hero__scroll.reveal{transform:translateX(-50%)}.is-ready .reveal{transition:opacity .8s ease}.hero__scroll span,.hero__scroll svg{animation:none}}
+.no-js .reveal,.no-js .hero__bg{opacity:1;transform:none}
+
+/* Next section placeholder */
+.story-placeholder{min-height:40vh;display:grid;place-items:center;padding:10vh var(--margin);background:var(--midnight);
+  font-family:var(--serif-text);font-size:18px;color:rgba(242,235,221,.6)}
+
+/* Tablet */
+@media (max-width:1180px){
+  :root{--fw:min(19vw,26vh);--head-x:38vw;--head-y:64vh}
+  .carry-line{max-width:14ch;font-size:19px}
+}
+
+/* Mobile: recomposed in reading order; the statement fades in as it scrolls into view */
+@media (max-width:760px){
+  :root{--margin:7vw}
+  .hero__bg{object-position:74% 100%}
+  .hero__atmos{background:linear-gradient(180deg,rgba(23,39,47,.72) 0%,rgba(23,39,47,.45) 45%,rgba(23,39,47,.35) 70%,rgba(12,20,24,.6) 100%)}
+  .hero__grid{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto 1fr;padding:28px var(--margin) 80px}
+  .hero__top,.hero__titleblock,.hero__statement{grid-column:1}
+  .hero__top{flex-direction:column;align-items:flex-start}
+  .hero__titleblock{margin-top:calc(30px + 3svh)}
+  .hero__write{width:86vw}
+  .hero__date{font-size:24px}
+  .hero__dedication{font-size:clamp(14px,3.9vw,17px);max-width:none}
+  .hero__statement{margin-top:calc(24px + 3svh);font-size:19.32px;line-height:1.4}
+  .dandelion{position:relative;grid-row:3;justify-self:end;left:auto;top:auto;width:min(52vw,270px,30svh);margin:26px 2vw 0 0}
+  .carry-line{right:auto;left:var(--margin);text-align:left;max-width:min(40vw,9.5em);font-size:19px}
+}
