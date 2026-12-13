@@ -491,6 +491,9 @@
     if (k === 0) { cancelAnimationFrame(nAnim); shown = 0; dotsN.textContent = ''; }
     else if (k === 2) { cancelAnimationFrame(nAnim); shown = 37; dotsN.textContent = '37 + ?'; }
     else countTo(37);
+    // on phones the active text is shown in a caption under the lights, so it never scrolls across them
+    const cap = $('#countCap'), src = $$('#count .step')[k];
+    if (cap && src) { cap.classList.add('swap'); clearTimeout(cap._t); cap._t = setTimeout(() => { cap.innerHTML = src.innerHTML; cap.classList.remove('swap'); }, cap.innerHTML ? 220 : 0); }
   });
   // after the last step: the dots, the number and the last text fade together, driven by the same scroll position
   {
