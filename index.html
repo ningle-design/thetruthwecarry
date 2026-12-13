@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className=document.documentElement.className.replace('no-js','js')</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Truth We Carry — One Night, Twelve Moments</title>
+<meta name="description" content="An interactive documentary about wartime sexual violence, survivor-centred justice, and how our generation can carry the truth forward.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=EB+Garamond:ital,wght@0,400;1,400&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400&text=%E5%8D%8E%E5%A4%8F%E5%84%BF%E5%A5%B3%EF%BC%8C%E6%B0%B8%E8%BF%9C%E5%BF%A0%E8%AF%9A%E4%BA%8E%E7%9C%9F%E5%AE%9E%EF%BC%8C%E7%9C%9F%E7%9B%B8%EF%BC%8C%E7%9C%9F%E5%BF%83&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/images/hero-background.webp" imagesrcset="assets/images/hero-background-960.webp 960w, assets/images/hero-background.webp 1672w" imagesizes="100vw">
+<link rel="stylesheet" href="assets/css/hero.css">
+<link rel="stylesheet" href="assets/css/story.css">
+<link rel="stylesheet" href="assets/css/cinema.css">
+</head>
+<body>
+<a class="skip" href="#story">Skip to the story</a>
+
+<header class="hero" id="top" aria-labelledby="hero-title">
+ <div class="hero__stage" id="stage">
+  <!-- Layer 01: landscape -->
+  <img class="hero__bg"
+       src="assets/images/hero-background.webp"
+       srcset="assets/images/hero-background-960.webp 960w, assets/images/hero-background.webp 1672w"
+       sizes="100vw" width="1672" height="941" alt="" decoding="async" fetchpriority="high">
+  <!-- Layer 02: atmosphere -->
+  <div class="hero__atmos" aria-hidden="true"></div>
+
+  <div class="hero__grid">
+    <!-- Layer 05: typography -->
+    <div class="hero__top reveal" style="--d:0s">
+      <p class="hero__identity">An Unfinished Apology</p>
+      <p class="hero__credit">From Jenny Wang’s master’s thesis</p>
+    </div>
+
+    <div class="hero__titleblock">
+      <h1 class="hero__title" id="hero-title">
+        <span class="sr-only">The Truth We Carry</span>
+        <!-- the title is written on, line by line -->
+        <svg class="hero__write" viewBox="0 0 1100 136" aria-hidden="true" focusable="false">
+          <text class="w w1" x="550" y="106" text-anchor="middle">The Truth We Carry</text>
+        </svg>
+      </h1>
+      <aside class="hero__memorial" aria-label="Memorial dedication">
+        <p class="hero__date">13 December</p>
+        <p class="hero__dedication">In remembrance of all the victims of the Rape of Nanking and of the “comfort station” system, and in honour of their families.</p>
+      </aside>
+    </div>
+
+    <!-- Layer 03: the dandelion -->
+    <figure class="dandelion reveal" style="--d:.6s" id="dandelion">
+      <div class="dandelion__plant">
+        <span class="dandelion__glow" aria-hidden="true"></span>
+        <div class="dandelion__sway">
+          <img class="dandelion__img" src="assets/images/dandelion.png" width="547" height="781" alt="">
+        </div>
+        <button class="dandelion__trigger" type="button" id="dandelionTrigger"
+                aria-label="Release dandelion seeds into the wind" aria-describedby="carryLine"></button>
+      </div>
+    </figure>
+
+    <!-- the author's own words: after about half a screen of scrolling they take the title's place -->
+    <div class="hero__statement" id="statement">
+      <p>I created this project not to evoke sympathy through suffering, but to awaken a sense of responsibility within our generation.</p>
+      <p>I believe we are all carriers of historical memory, cultural traumas, entrusted with remembering the abuse, exploitation and injustice inflicted upon women in war, and with safeguarding and carrying the unaltered truth forward.</p>
+    </div>
+  </div>
+
+  <!-- Layer 04: seeds, and the line that follows them -->
+  <div class="seeds" id="seeds" aria-hidden="true"></div>
+  <p class="carry-line" id="carryLine" aria-live="polite">The truth travels with those who choose to carry it.</p>
+
+  <!-- Layer 06: scroll indicator -->
+  <a class="hero__scroll reveal" style="--d:2.8s" href="#story">
+    <span>Scroll to explore</span>
+    <svg viewBox="0 0 24 12" width="22" height="11" aria-hidden="true"><path d="M2 2 L12 10 L22 2" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+  </a>
+ </div>
+</header>
+
+<!-- ===== The story: from night to dawn ===== -->
+
+<!-- one fixed 16:9 stage: twelve keyframes of the same night, painted on a WebGL canvas; the living things on a second canvas -->
+<div class="stage" id="bg" aria-hidden="true">
+  <canvas class="stage__gl" id="stageGL"></canvas>
+  <canvas class="stage__life" id="life"></canvas>
+  <div class="stage__read"></div>
+  <p class="stage__title" id="stageTitle"><span class="stage__num"></span><span class="stage__name"></span></p>
+</div>
+
+<!-- reading guide: chapters and the progress seed -->
+<nav class="guide" id="guide" aria-label="Chapters">
+  <button class="guide__btn" id="guideBtn" type="button" aria-expanded="false" aria-controls="guideList">
+    <span class="guide__now" id="guideNow">Prologue</span>
+    <span class="guide__label">Chapters</span>
+  </button>
+  <ol class="guide__list" id="guideList" hidden>
+    <li><a href="#u1">I · Before the Dawn</a></li>
+    <li><a href="#u2">II · Three Grandmas</a></li>
+    <li><a href="#u3">III · The Weight of Silence</a></li>
+    <li><a href="#u4">IV · What Justice Means to Them</a></li>
+    <li><a href="#u5">V · A Voice in Their Own Justice</a></li>
+    <li><a href="#u6">VI · The Apology That Never Came</a></li>
+    <li><a href="#u7">VII · From Wound to Memory</a></li>
+    <li><a href="#u8">VIII · What Media Can Carry</a></li>
+    <li><a href="#u9">IX · Since 2023</a></li>
+    <li><a href="#u10">Their stories have reached you. Where will you take them next?</a></li>
+    <li class="guide__act"><a href="#act">Skip to what you can do</a></li>
+  </ol>
+</nav>
+<div class="rail" id="rail" aria-hidden="true"><i class="rail__line"></i><img class="rail__seed" src="assets/images/seed-02.png" alt=""></div>
+
+<main id="story" tabindex="-1">
+
+  <!-- Prologue: from the hero's sunrise back into the night -->
+  <section class="prologue" id="prologue" data-sky="0" aria-label="Prologue">
+    <p class="lede rv">The sun has not always risen on this story.</p>
+    <p class="lede rv">For half a century, it was told in the dark, or not at all.</p>
+    <p class="lede lede--small rv">To understand why the truth must be carried, we begin at night.</p>
+  </section>
+
+  <!-- ================= I ================= -->
+  <section class="unit" id="u1" data-sky="0" data-name="I · Before the Dawn">
+    <header class="card rv">
+      <p class="card__num">I</p>
+      <h2 class="card__title">Before the Dawn</h2>
+    </header>
+
+    <div class="scene scene--origin">
+      <p class="origin__k rv">Shanghai, <b>1931</b> — Where the system began</p>
+      <p class="origin__p rv">Researchers trace the origins of the Japanese military’s “comfort women” system to Shanghai, identifying Dai-ichi Salon as its first military “comfort station”.</p>
+      <p class="origin__p rv">The system operated in Shanghai for <b>fourteen years</b>, from 1931 to 1945. By 2006, researchers had documented <b>156</b> military “comfort stations” in the city — the largest known concentration at the time of the study.</p>
+      <p class="origin__p rv">Chinese women constituted the largest group of victims, followed by Korean and Japanese women. Women from Russia, Germany and France were also documented.</p>
+      <p class="src rv"><button type="button" class="cite cite--inline" data-cite="shanghai2018">Source</button></p>
+      <p class="origin__turn rv">What began in Shanghai would extend far beyond its borders.</p>
+    </div>
+
+    <div class="scene rv">
+      <p class="under under--over">An estimated</p>
+      <p class="big"><span class="figure" data-count="400000">400,000</span></p>
+      <p class="under">girls and women were forced into the Japanese Imperial military’s “comfort station” system across Asia and the Pacific between the early 1930s and 1945.</p>
+      <p class="under under--second">According to research by Su Zhiliang and his colleagues, at least half of the victims were Chinese.</p>
+      <p class="src"><button type="button" class="cite cite--inline" data-cite="su1999;qiu2014;qiuoup2014;sixthtone2025;rose2004;zhangfang2024;shanghai2018" data-cite-about="about400k">Sources</button></p>
+    </div>
+
+    <div class="scene scene--note rv">
+      <p class="say">The term “comfort women” is an English translation of the Japanese euphemism <i>ianfu</i>, referring to women and girls subjected to the Japanese military’s system of sexual slavery. Despite its widespread use, the term carries negative connotations and objectifies the very women it refers to.</p>
+      <p class="say say--soft">Inspired by the documentary <i>The Apology</i>, I choose to call the survivors <em>grandmas</em> — a culturally meaningful and emotionally connected term of respect for elderly women in many Asian cultures.</p>
+      <p class="say say--soft">It is a way of recognising them as human beings, beyond the atrocities they endured.</p>
+    </div>
+
+    <!-- the timeline: lights along the horizon, driven by scrolling -->
+    <div class="tl" id="tl" aria-label="Timeline, 1930s to today">
+      <div class="tl__stage">
+        <p class="tl__hint">A timeline of the long night. Keep scrolling.</p>
+        <div class="tl__track" id="tlTrack">
+          <ol class="tl__list" id="tlList"></ol>
+        </div>
+        <div class="tl__horizon" aria-hidden="true"><i id="tlFill"></i></div>
+        <p class="tl__key"><span class="ki"><span class="k k--thesis"></span>Historical record</span> <span class="ki"><i class="k--approx">Italic date</i>&nbsp;approximate period</span></p>
+      </div>
+    </div>
+
+    <div class="scene scene--film rv">
+      <p class="say">Their lives are more than the history of what was done to them.</p>
+      <p class="say say--soft">For seven years, filmmaker Tiffany Hsiung followed the lives of three grandmas from South Korea, China and the Philippines, listening to their stories and witnessing their pursuit of justice. In 2016, those stories reached the world through a documentary called <i>The Apology</i>. Through the film, I came to know them as strong and resilient women with families, humour, hopes and an unwavering determination to seek justice.</p>
+      <p class="watch"><a href="https://www.youtube.com/watch?v=mmUqCTVt2Zw" target="_blank" rel="noopener" aria-label="Listen to their stories, in their own words: watch The Apology on YouTube (opens in a new tab)">Listen to their stories, in their own words.&nbsp;↗</a><span>Directed by Tiffany Hsiung · National Film Board of Canada</span></p>
+    </div>
+  </section>
+
+  <!-- ================= II ================= -->
+  <section class="unit" id="u2" data-sky="1" data-name="II · Three Grandmas">
+    <header class="card rv">
+      <p class="card__num">II</p>
+      <h2 class="card__title">Three Grandmas</h2>
+    </header>
+
+    <!-- three stages, each revealed by the page's existing scroll reveal: seeing them, listening to them, choosing to listen -->
+    <div class="hear">
+      <div class="hear__stage rv" data-stage="choosing">
+        <p class="say say--gold">When we choose to listen, we take our first step from witnessing injustice towards becoming part of the change.</p>
+      </div>
+    </div>
+
+    <article class="gm rv" id="gil">
+      <figure class="gm__photo"><img src="assets/images/stills/gil.webp" width="1177" height="663" loading="lazy" alt="Grandma Gil Won-ok, in a yellow vest, sits among demonstrators beside a bronze statue of a seated girl."><figcaption>Still from <i>The Apology</i> (NFB, 2016).</figcaption></figure>
+      <div class="gm__body">
+        <p class="gm__place">South Korea</p>
+        <h3 class="gm__name">Grandma Gil Won-ok</h3>
+        <div class="listen">
+          <ol class="listen__lines">
+            <li>In her later years, Grandma Gil travelled the world, sharing her story with those willing to listen.</li>
+            <li>She spoke at schools in Japan, where students thanked her for sharing her experiences. She faced verbal abuse from right-wing activists, yet continued to speak. She brought her testimony to the United Nations in Geneva.</li>
+            <li>And week after week, she returned to the space outside the Japanese Embassy in Seoul, calling for justice.</li>
+            <li>Her pursuit of justice extended beyond her own experiences. In 2012, she co-founded the Butterfly Fund to support other survivors of wartime sexual violence around the world.</li>
+          </ol>
+        </div>
+      </div>
+    </article>
+
+    <article class="gm gm--flip rv" id="cao">
+      <figure class="gm__photo"><img src="assets/images/stills/cao.webp" width="779" height="438" loading="lazy" alt="Grandma Cao Hei Mao sits beside her daughter, who is writing in a notebook."><figcaption>Still from <i>The Apology</i> (NFB, 2016).</figcaption></figure>
+      <div class="gm__body">
+        <p class="gm__place">Shanxi, China</p>
+        <h3 class="gm__name">Grandma Cao Hei Mao</h3>
+        <div class="listen">
+          <ol class="listen__lines">
+            <li>For decades, Grandma Cao carried memories she had never been able to share, even with her own daughter.</li>
+            <li>It was not until researchers came to speak with her that her daughter began to learn about this part of her mother’s life.</li>
+            <li>In the film, we see them together, as mother and daughter.</li>
+          </ol>
+        </div>
+        <div class="gm__reflect">
+          <p>Unlike the other two grandmas, Grandma Cao does not explicitly express what justice means to her in the documentary. In my research, I could not establish why.</p>
+          <p class="gm__reflect-last">I choose not to fill that silence with my own interpretation.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="gm rv" id="adela">
+      <figure class="gm__photo"><img src="assets/images/stills/adela.webp" width="1180" height="660" loading="lazy" alt="Portrait of Grandma Adela Balpilion in a pink blouse, sitting in a room with checked curtains."><figcaption>Still from <i>The Apology</i> (NFB, 2016).</figcaption></figure>
+      <div class="gm__body">
+        <p class="gm__place">Roxas, the Philippines</p>
+        <h3 class="gm__name">Grandma Adela Balpilion</h3>
+        <p class="gm__lead">For much of her life, Grandma Adela kept her wartime experiences a secret shared only with her mother.</p>
+        <p class="gm__lead">In <i>The Apology</i>, she speaks of the social stigma that made it so difficult to tell her story.</p>
+        <div class="listen listen--quote">
+          <ol class="listen__lines">
+            <li>“I told my mother, and we kept it to ourselves.</li>
+            <li>Because at that time… it’s really a shame as a woman, to be raped.</li>
+            <li>If you expose yourself, then what for? To be hero?</li>
+            <li>When, in fact, you are a society outcast?”</li>
+          </ol>
+        </div>
+        <p class="gm__cite">— Grandma Adela, <i>The Apology</i> (<button type="button" class="cite cite--inline" data-cite="hsiung2016">Hsiung, 2016</button>)</p>
+        <p class="gm__note">When her children finally learned about her experiences, they responded not with shame, but with love and support.</p>
+        <p class="gm__note gm__note--next">Grandma Adela passed away during the seven years it took to make the documentary. Through the film, her voice continues to be heard.</p>
+      </div>
+    </article>
+
+    <div class="scene scene--cost">
+      <p class="say say--echo rv">“If you expose yourself, then what for?”</p>
+      <p class="cost__by rv">— Grandma Adela, <i>The Apology</i> (2016)</p>
+      <p class="say say--soft cost__lead rv">Her words invite us to look beyond her silence.</p>
+      <p class="say cost__q rv">What made speaking out come at such a cost?</p>
+    </div>
+  </section>
+
+  <!-- ================= III ================= -->
+  <section class="unit" id="u3" data-sky="2" data-name="III · The Weight of Silence">
+    <header class="card rv">
+      <p class="card__num">III</p>
+      <h2 class="card__title">The Weight of Silence</h2>
+    </header>
+
+    <div class="scene scene--iso">
+      <p class="say rv">Silence is not formed in isolation.</p>
+      <p class="say say--soft rv">It is shaped by the social and cultural world in which survivors live.</p>
+      <p class="src rv"><button type="button" class="cite cite--inline" data-cite="alexander2004">Source</button></p>
+    </div>
+
+    <div class="scrolly" id="rings">
+      <div class="scrolly__fig"><svg class="rings" id="ringSvg" viewBox="0 0 600 600" role="img" aria-label="Five circles around one woman: herself, her closest relationships, her family, her community, and institutions and law. An original visualisation adapted from the author’s research findings."></svg><p class="rings__note">An original visualisation adapted from the findings of the author’s research, not an established academic model.</p></div>
+      <div class="scrolly__steps">
+        <div class="step" data-step="0"><p class="step__n">01</p><p class="step__k">Herself</p><p>A girl returns to her village, where she is no longer seen simply as the girl she once was, but as a victim of rape.</p><p>The shame is placed upon her, rather than upon those who harmed her.</p></div>
+        <div class="step" data-step="1"><p class="step__n">02</p><p class="step__k">Her closest relationships</p><p>Speaking about sexual violence can be difficult even within the most intimate relationships.</p><p>Grandma Adela confided in her mother, but they kept her experiences a secret from other members of the family.</p><p>Cultural taboos and the fear of judgement can make even deeply personal experiences difficult to share.</p></div>
+        <div class="step" data-step="2"><p class="step__n">03</p><p class="step__k">Her family</p><p>In societies where a woman’s sexual purity is closely tied to family honour, survivors of sexual violence may be regarded as bringing shame upon their families.</p><p>The consequences of speaking out can therefore extend beyond the individual.</p></div>
+        <div class="step" data-step="3"><p class="step__n">04</p><p class="step__k">Community</p><p>Patriarchal norms, unequal gender roles and social stigma can turn survivors of sexual violence into outsiders within their own communities.</p><p>Speaking the truth can mean risking rejection by the very society to which they belong.</p></div>
+        <div class="step" data-step="4"><p class="step__n">05</p><p class="step__k">Institutions and law</p><p>The barriers extend beyond personal relationships and communities.</p><p>Unequal treatment of sexual violence within legal and political systems, historical denial and inadequate acknowledgement can further obstruct survivors’ pursuit of justice.</p><p>Silence is sustained not only through social attitudes, but also through institutional failures.</p></div>
+        <div class="step step--rest" data-step="5" aria-hidden="true"></div>
+      </div>
+    </div>
+
+    <div class="scene scene--whose">
+      <p class="say say--soft whose__a rv">The war had ended, but the suffering did not.</p>
+      <p class="say say--soft whose__a rv">Many survivors were made to carry the shame of crimes committed against them.</p>
+      <p class="say whose__q rv">Whose shame was it to carry?</p>
+    </div>
+  </section>
+
+  <!-- ================= IV ================= -->
+  <section class="unit" id="u4" data-sky="3" data-name="IV · What Justice Means to Them">
+    <header class="card rv">
+      <p class="card__num">IV</p>
+      <h2 class="card__title">What Justice Means to Them</h2>
+      <p class="card__time">In their own words</p>
+    </header>
+
+    <div class="scene guess rv" id="guess">
+      <p class="say">Before you read on: what do you think the grandmas wanted most?</p>
+      <div class="guess__opts" role="group" aria-label="Your guess">
+        <button type="button" data-g="money">Financial compensation</button>
+        <button type="button" data-g="apology">An official, sincere apology</button>
+        <button type="button" data-g="trial">A trial for those responsible</button>
+        <button type="button" data-g="forget">To be left in peace</button>
+      </div>
+      <p class="guess__out" id="guessOut" aria-live="polite"></p>
+      <button class="guess__skip" id="guessSkip" type="button">Skip, and show me what they asked for</button>
+    </div>
+
+    <blockquote class="q rv"><p>“What the grandmothers really want is to make sure that this is documented in their history textbook. That they will have accountability. It’s not this like, oh, give us money and then don’t worry… It’s never been that.”</p><cite>Tiffany Hsiung, director, interview with the author, 31 March 2023</cite></blockquote>
+
+    <div class="scene rv">
+      <p class="say">They have said clearly what justice means to them.</p>
+      <p class="say say--soft">Has anyone asked them to help shape it?</p>
+    </div>
+  </section>
+
+  <!-- ================= V ================= -->
+  <section class="unit" id="u5" data-sky="4" data-name="V · A Voice in Their Own Justice">
+    <header class="card rv">
+      <p class="card__num">V</p>
+      <h2 class="card__title">A Voice in Their Own Justice</h2>
+      <p class="card__time">The participation gap</p>
+    </header>
+
+    <div class="scene scene--note rv">
+      <p class="say">The legal scholar Lisa Laplante describes reparations along a continuum. The further along it goes, the more the victims shape the remedy themselves.</p>
+    </div>
+
+    <div class="cont rv" id="cont">
+      <div class="cont__bar">
+        <ol class="cont__levels" aria-hidden="true"><li>Reparative</li><li>Restorative</li><li>Civic</li><li>Socio&shy;economic</li></ol>
+        <div class="cont__track"><i class="cont__fill" id="contFill"></i><img class="cont__seed" id="contSeed" src="assets/images/seed-01.png" alt=""></div>
+        <label class="sr-only" for="contRange">Level of justice</label>
+        <input class="cont__range" id="contRange" type="range" min="0" max="3" step="0.01" value="0" aria-valuetext="Reparative justice">
+      </div>
+      <div class="cont__text" id="contText" aria-live="polite"></div>
+      <button class="btn" id="contWhere" type="button">Where do the grandmas stand?</button>
+    </div>
+
+    <div class="scene rv">
+      <p class="say say--echo">So what would a real apology look like?</p>
+    </div>
+  </section>
+
+  <!-- ================= VI ================= -->
+  <section class="unit" id="u6" data-sky="5" data-name="VI · The Apology That Never Came">
+    <header class="card rv">
+      <p class="card__num">VI</p>
+      <h2 class="card__title">The Apology That Never Came</h2>
+    </header>
+
+    <div class="scene scene--note rv">
+      <p class="say">In December 2015, Japan and South Korea announced an agreement, with an apology and a payment. Survivors and the public experienced it as “mere words”.</p>
+      <p class="say say--soft">A report written for the UN sets out what a public apology for human rights violations must contain. Hold the agreement up against it, as the thesis does.</p>
+    </div>
+
+    <div class="letter rv" id="letter">
+      <button class="btn btn--act" id="hold2015" type="button" aria-pressed="false">Hold up the 2015 agreement</button>
+      <div class="letter__sheet">
+        <p class="letter__head">What a public apology must contain, and what makes it work</p>
+        <p class="letter__intro">A UN report sets out two kinds of test. Hold the 2015 agreement up against each one.</p>
+        <p class="letter__sum" id="letterSum" aria-live="polite"></p>
+        <ul class="letter__list" id="letterList"></ul>
+        <p class="letter__src">Criteria: <a href="https://pure.qub.ac.uk/en/publications/apologies-in-transitional-justice-invited-report-for-un-special-r" target="_blank" rel="noopener">McEvoy, Bryson &amp; Placzek (2019)</a>. Reading of the 2015 agreement: the thesis and its sources (<a href="https://www.huffpost.com/entry/japans-apology-to-south-k_b_9111566" target="_blank" rel="noopener">Tolbert, 2016/2017</a>; <a href="https://www.ohchr.org/en/instruments-mechanisms/instruments/basic-principles-and-guidelines-right-remedy-and-reparation" target="_blank" rel="noopener">UN, 2005</a>). Where the thesis does not assess a point, the page says so.</p>
+      </div>
+    </div>
+
+    <div class="proposal rv">
+      <p class="proposal__k">A victim-centred apology, as this thesis proposes</p>
+      <ol class="proposal__list">
+        <li><b>Truthful.</b> It names every wrong and names the victims, so it cannot be vague.</li>
+        <li><b>Gendered.</b> It says plainly that this was sexual violence against women and girls.</li>
+        <li><b>Made with the survivors.</b> They, or their representatives, shape what is said and how.</li>
+        <li><b>Delivered by the right person,</b> with real authority and sincerity.</li>
+        <li><b>Followed by action:</b> history in textbooks, and a museum, so the next generations know.</li>
+        <li><b>Never forced.</b> No survivor can be pressed to accept it for the sake of “reconciliation”.</li>
+      </ol>
+      <p class="proposal__note">As the survivors pass away, timing matters less than sincerity. The apology is still owed to their families and societies.</p>
+    </div>
+
+    <div class="scene rv">
+      <p class="say say--echo">If governments will not carry this truth, who will?</p>
+    </div>
+  </section>
+
+  <!-- ================= VII ================= -->
+  <section class="unit" id="u7" data-sky="6" data-name="VII · From Wound to Memory">
+    <header class="card rv">
+      <p class="card__num">VII</p>
+      <h2 class="card__title">From Wound to Memory</h2>
+      <p class="card__time">How a private wound becomes a shared memory</p>
+    </header>
+
+    <div class="scene scene--note rv">
+      <p class="say">Human suffering does not automatically become part of a society’s collective memory.</p>
+      <p class="say say--soft">In his theory of cultural trauma, sociologist Jeffrey C. Alexander explains the role of <i>carrier groups</i> — those who bring stories of suffering into public consciousness and shape how they are understood and remembered.</p>
+      <p class="say say--gold carry__line">Every story needs someone to carry it.</p>
+      <p class="carry__seed" aria-hidden="true"><img src="assets/images/seed-03.png" alt="" width="124" height="139" loading="lazy"></p>
+    </div>
+
+    <div class="scrolly scrolly--path" id="journey">
+      <div class="scrolly__fig"><svg class="journey" id="journeySvg" viewBox="0 0 600 600" role="img" aria-label="A seed travels through five stages: the event, making a claim, carrier groups, a new master narrative, and shared memory."></svg></div>
+      <div class="scrolly__steps">
+        <div class="step" data-step="0"><p class="step__k">1 · The event</p><p>Women and girls are abused under the comfort station system. At first, this is a wound carried by individuals, each alone.</p></div>
+        <div class="step" data-step="1"><p class="step__k">2 · Making a claim</p><p>Someone has to say: this happened, it was wrong, and it hurts all of us. The grandmas’ testimonies and the Redress Movement began that claim in the early 1990s.</p></div>
+        <div class="step" data-step="2"><p class="step__k">3 · Carrier groups</p><p>Carrier groups are the people who carry a trauma claim into public life: those with the position, resources and voice to speak for the suffering of others. They tell a wider audience what happened, who the victims were and who is responsible, and persuade that audience that the suffering concerns them too.</p><p>Filmmakers are one such group — and today, anyone with a voice online can be one.</p></div>
+        <div class="step" data-step="3"><p class="step__k">4 · A new master narrative</p><p><i>The Apology</i> tells a new story: the grandmas are not pitiable victims, but resilient people actively seeking justice.</p></div>
+        <div class="step" data-step="4"><p class="step__k step__k--act">5 · Shared memory</p><p>The wound becomes part of how a society sees itself. “I” becomes “We”: a wider circle shares the suffering, takes responsibility, and works so it never happens again.</p></div>
+      </div>
+    </div>
+
+    <div class="scene scene--nanking rv" id="nanking">
+      <p class="date">13 December</p>
+      <p class="say">Not every story makes it.</p>
+      <p class="say say--soft">Alexander studied the Rape of Nanking as a case where the carriers lacked the resources and the reach to tell the story widely. For decades, the trauma process failed, and the world looked away.</p>
+      <p class="say say--soft">That is why, 3 years later, I decided to pick up this heavy topic once again, and turn my thesis into this webpage.</p>
+    </div>
+  </section>
+
+  <!-- ================= VIII ================= -->
+  <section class="unit" id="u8" data-sky="7" data-name="VIII · What Media Can Carry">
+    <header class="card rv">
+      <p class="card__num">VIII</p>
+      <h2 class="card__title">What Media Can Carry</h2>
+      <p class="card__time">Where the seeds land</p>
+    </header>
+
+    <div class="scene scene--note scene--carry rv">
+      <p class="carry__seed" aria-hidden="true"><img src="assets/images/seed-01.png" alt="" loading="lazy"></p>
+      <p class="carry__k">Carrying humanity</p>
+      <p class="say">In <i>The Apology</i>, Hsiung chose humanity over shock.</p>
+      <p class="say say--soft">By capturing the grandmas’ everyday lives, family relationships and moments of humour, Hsiung invites audiences to get to know them beyond their experiences of wartime violence and develop a deeper emotional connection with their stories.</p>
+    </div>
+
+    <div class="scene scene--note scene--carry rv">
+      <p class="carry__seed" aria-hidden="true"><img src="assets/images/seed-02.png" alt="" loading="lazy"></p>
+      <p class="carry__k">Carrying memory</p>
+      <p class="say carry__long">Through documentaries, statues, textbooks and museums, personal memories can enter public consciousness and become accessible to generations who never witnessed the events themselves.</p>
+      <blockquote class="q carry__q"><p>“It makes it accessible for everybody to participate, to understand, to learn… It has a life of its own.”</p><cite>Tiffany Hsiung, on commemorative statues, interview with the author, 31 March 2023</cite></blockquote>
+    </div>
+
+    <div class="scene scene--note scene--carry rv">
+      <p class="carry__seed" aria-hidden="true"><img src="assets/images/seed-03.png" alt="" loading="lazy"></p>
+      <p class="carry__k">Carrying historical evidence</p>
+      <p class="say">Hsiung likened the demolition of a former military “comfort station” to the loss of a witness.</p>
+      <p class="say say--soft">Photography, virtual reality and other digital media offer ways to document these places before they disappear.</p>
+    </div>
+
+    <div class="scene scene--carryend rv">
+      <p class="say">Media cannot undo the past.</p>
+      <p class="say say--gold carry__end">But it can help ensure that the truth is not lost with those who lived it.</p>
+    </div>
+  </section>
+
+  <!-- ================= IX ================= -->
+  <section class="unit" id="u9" data-sky="8" data-name="IX · Since 2023">
+    <header class="card rv">
+      <p class="card__num">IX</p>
+      <h2 class="card__title">Since 2023</h2>
+      <p class="card__time">What has happened since this thesis</p>
+    </header>
+
+    <div class="scrolly scrolly--dots" id="count">
+      <div class="scrolly__fig"><div class="world" id="dots" role="img" aria-label="37 lights, one for each survivor reported to remain in September 2026, grouped by country: China 6, South Korea 5, the Philippines 5, Indonesia about 20, Timor-Leste 1."></div><p class="dots__n" id="dotsN" aria-hidden="true">37</p></div>
+      <div class="scrolly__steps">
+        <div class="step step--gil" data-step="0"><p class="step__k">16 February 2025</p><p>Grandma Gil Won-ok passed away. You met her at the beginning of this story. After her death, seven registered survivors remained in South Korea.</p><p class="src"><button type="button" class="cite cite--inline" data-cite="kh2025;khan2025">Sources</button></p></div>
+        <div class="step" data-step="1"><p class="step__k">Approximately 37 survivors</p><p>are reported to remain across five Asian countries, as of September 2026. Each light is one woman still living.</p><p class="src"><button type="button" class="cite cite--inline" data-cite="yonhap2026">Yonhap, 2026</button></p></div>
+        <div class="step" data-step="2"><p class="step__k step__k--act">?</p><p>The exact number of surviving victims worldwide remains unknown.</p><p class="src"><button type="button" class="cite cite--inline" data-cite="yonhap2026;mogef2026;ircw2026;ohchr2026">Sources</button></p></div>
+      </div>
+    </div>
+
+
+  </section>
+
+  <!-- ================= Epilogue: the dawn ================= -->
+  <section class="unit unit--dawn epi-lead" id="u10" data-sky="9" data-name="Epilogue">
+    <div class="epi__dawn epi__close">
+      <div class="close rv">
+        <p class="close__p1">As the number of living witnesses dwindles, our responsibility to carry their stories forward grows.</p>
+        <p class="close__p2">May our generation have the wisdom to learn from history, the integrity to safeguard the truth, and the courage to stand for justice and peace.</p>
+        <p class="close__sig">— Jenny Wang, 2026</p>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- ================= Epilogue ================= -->
+  <section class="epilogue" id="epilogue" data-sky="11" data-name="Their stories have reached you. Where will you take them next?" aria-label="Epilogue: Their stories have reached you. Where will you take them next?">
+    <div class="act" id="act" tabindex="-1">
+      <div class="act__scene" aria-hidden="true">
+        <img class="act__bg" src="assets/images/hero-background-960.webp" alt="" loading="lazy">
+        <div class="act__plant"><span class="act__glow"></span><img class="act__flower" src="assets/images/dandelion.png" alt=""></div>
+        <div class="act__seeds" id="actSeeds"></div>
+      </div>
+      <form class="act__form" id="actForm">
+        <h3 class="act__title">Their stories have reached you. Where will you take them next?</h3>
+        <p class="act__sub">Choose one or more ways to keep their stories alive.</p>
+        <fieldset class="act__opts" id="acts"><legend class="sr-only">Actions you will take</legend></fieldset>
+        <button class="btn btn--act btn--big" type="submit">Release my seed</button>
+        <p class="act__msg" id="actMsg" aria-live="polite"></p>
+        <p class="act__count" id="actCount" aria-live="polite"></p>
+        <p class="act__privacy" id="countNote">Only the chosen actions are counted, never a name.</p>
+      </form>
+    </div>
+    <div class="about">
+      <p class="credit">Based on <i>Documentary as a medium to advance a public apology to Comfort Women in a transitional justice context</i>, a master’s thesis in Communication for Development by Jenny Wang (2023), supervised by Josepha Wessels.</p>
+      <p class="credit">With thanks to Tiffany Hsiung for her generosity and insight.</p>
+      <p class="credit"><a href="#top">Back to the beginning</a></p>
+      <p class="refs-link"><button type="button" class="refs-link__btn" data-refs-open="">Research &amp; References</button></p>
+    </div>
+  </section>
+</main>
+
+<template id="about400k">
+  <div class="cpop__about">
+    <p class="cpop__h">About this estimate</p>
+    <p>The figure of approximately 400,000 is based on historical research by Su Zhiliang and his colleagues, whose estimates range from 360,000 to 410,000 victims.</p>
+    <p>Due to incomplete historical records and differences in research methodologies, estimates vary among scholars, and the exact number of victims remains unknown.</p>
+    <p>Uncertainty surrounding the total number of victims does not diminish the documented historical reality of the Japanese military’s system of sexual slavery.</p>
+    <p class="cpop__h cpop__h--refs">Academic references</p>
+  </div>
+</template>
+
+<script src="assets/js/refs.js" defer></script>
+<script src="assets/js/cite.js" defer></script>
+<script src="assets/js/story.js" defer></script>
+
+
+<script src="assets/js/hero.js" defer></script>
+</body>
+</html>
